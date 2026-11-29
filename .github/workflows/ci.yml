@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [dev, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+
+  action:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - robot: so_arm101_urdf
+            ref: 681041235a036a25a2389e6da88bf465ef1ad3b6
+          - robot: inmoov_urdf
+            ref: c94cf39673de91d6e44dec28fa8a0fe5df136aae
+          - robot: inmoov_i2_urdf
+            ref: 8e7a27739d229dcf8a01def4fd20e56f30e4f33e
+    name: action (${{ matrix.robot }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Lucy-Robotics/${{ matrix.robot }}
+          ref: ${{ matrix.ref }}
+          path: robot
+      - uses: ./
+        with:
+          path: robot
