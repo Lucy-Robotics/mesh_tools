@@ -23,11 +23,11 @@ jobs:
       matrix:
         include:
           - robot: so_arm101_urdf
-            ref: 5d90fee78d5ddba0a1923f6e54d8102623c75b0a
+            ref: 681041235a036a25a2389e6da88bf465ef1ad3b6
           - robot: inmoov_urdf
-            ref: 29ebe5f81903c8f780ea7e286c326601c843de5d
+            ref: c94cf39673de91d6e44dec28fa8a0fe5df136aae
           - robot: inmoov_i2_urdf
-            ref: 865ac665b3e26667c5d28df0ba3787b9e0e9564c
+            ref: 8e7a27739d229dcf8a01def4fd20e56f30e4f33e
     name: action (${{ matrix.robot }})
     steps:
       - uses: actions/checkout@v4

@@ -25,7 +25,11 @@ const started = Date.now();
 for (const dir of process.argv.slice(2)) {
     for (const source of await meshFiles(dir)) {
         try {
-            for (const [quality, glb] of await meshToGlbs(source)) await fs.writeFile(`${source}.${quality}.glb`, glb);
+            for (const [quality, glb] of await meshToGlbs(source)) {
+                const folder = path.join(path.dirname(source), quality);
+                await fs.mkdir(folder, { recursive: true });
+                await fs.writeFile(path.join(folder, `${path.basename(source)}.glb`), glb);
+            }
             counts.converted++;
         } catch (e) {
             counts.failed++;

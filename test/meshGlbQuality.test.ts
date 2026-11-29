@@ -27,7 +27,7 @@ test('lower qualities never have more triangles than full', async () => {
     for (const file of Object.values(files)) {
         const counts = await triangleCounts(file);
         assert.equal(counts.full, 12);
-        assert.ok(counts.balanced <= counts.full && counts.light <= counts.full, JSON.stringify(counts));
+        assert.ok(counts.light <= counts.full, JSON.stringify(counts));
     }
 });
 
@@ -36,6 +36,5 @@ test('a densely tessellated flat plate gets fewer triangles when simplified', as
     await fs.writeFile(file, binaryStl(gridTriangles(30)));
     const counts = await triangleCounts(file);
     assert.equal(counts.full, 1800);
-    assert.ok(counts.balanced < counts.full, JSON.stringify(counts));
     assert.ok(counts.light < counts.full, JSON.stringify(counts));
 });

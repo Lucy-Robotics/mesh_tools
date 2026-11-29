@@ -12,7 +12,7 @@ import { promisify } from 'node:util';
 import { tempDir, writeFixtures } from './meshFixtures.ts';
 
 const run = promisify(execFile);
-const QUALITIES = ['full', 'balanced', 'light'];
+const QUALITIES = ['full', 'light'];
 
 let meshes: string;
 let files: Record<'dae' | 'stl' | 'obj', string>;
@@ -22,7 +22,7 @@ const cli = async () => {
     return (await run(process.execPath, args)).stdout;
 };
 const glbs = async (dir: string) => (await fs.readdir(dir)).filter((n) => n.endsWith('.glb')).sort();
-const contents = async (dir: string) => Promise.all((await glbs(dir)).map((n) => fs.readFile(path.join(dir, n))));
+const contents = async () => Promise.all(QUALITIES.flatMap(async (q) => Promise.all((await glbs(path.join(meshes, q))).map((n) => fs.readFile(path.join(meshes, q, n))))));
 
 before(async () => {
     meshes = await tempDir();
@@ -33,15 +33,16 @@ before(async () => {
 });
 after(() => fs.rm(meshes, { recursive: true, force: true }));
 
-test('the converter writes a GLB per quality beside each mesh, reports a broken one, and skips archive', async () => {
+test('the converter writes a GLB in a folder per quality beside each mesh, reports a broken one, and skips archive', async () => {
     assert.match(await cli(), /3 converted, 1 failed/);
-    const expected = Object.values(files).flatMap((file) => QUALITIES.map((q) => `${path.basename(file)}.${q}.glb`)).sort();
-    assert.deepEqual(await glbs(meshes), expected);
-    assert.deepEqual(await glbs(path.join(meshes, 'archive')), []);
+    const expected = Object.values(files).map((file) => `${path.basename(file)}.glb`).sort();
+    for (const quality of QUALITIES) assert.deepEqual(await glbs(path.join(meshes, quality)), expected);
+    assert.deepEqual(await glbs(meshes), []);
+    assert.deepEqual((await fs.readdir(path.join(meshes, 'archive'))).sort(), ['old.stl']);
 });
 
 test('converting again gives byte-identical GLBs so git sees no change', async () => {
-    const first = await contents(meshes);
+    const first = await contents();
     await cli();
-    assert.deepEqual(await contents(meshes), first);
+    assert.deepEqual(await contents(), first);
 });

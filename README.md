@@ -2,7 +2,7 @@
 
 Converts robot meshes (DAE, STL, OBJ) into the compressed GLBs the [Lucy control panel](https://github.com/Lucy-Robotics/lucy_control_panel) loads.
 
-Each mesh gets `<mesh>.full.glb`, `<mesh>.balanced.glb` and `<mesh>.light.glb` beside it.
+Each mesh gets `full/<mesh>.glb` and `light/<mesh>.glb` in folders beside it.
 
 ## In a robot repo's CI
 
